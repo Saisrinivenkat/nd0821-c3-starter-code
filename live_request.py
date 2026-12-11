@@ -1,10 +1,3 @@
-"""Send a sample prediction request to the deployed census API.
-
-Usage:
-    python live_request.py https://your-app.example.com
-    API_URL=https://your-app.example.com python live_request.py
-"""
-
 import os
 import sys
 
@@ -28,17 +21,24 @@ SAMPLE = {
 }
 
 
+def predict(base_url: str, record: dict = SAMPLE) -> tuple[int, str | None]:
+    """POST a record to `/predict` and return (status_code, prediction)."""
+    response = requests.post(
+        f"{base_url.rstrip('/')}/predict", json=record, timeout=120
+    )
+    prediction = response.json().get("prediction") if response.ok else None
+    return response.status_code, prediction
+
+
 def main() -> None:
     base_url = (sys.argv[1] if len(sys.argv) > 1
                 else os.environ.get("API_URL"))
     if not base_url:
         sys.exit("Provide the API base URL as an argument or API_URL.")
 
-    response = requests.post(
-        f"{base_url.rstrip('/')}/predict", json=SAMPLE, timeout=30
-    )
-    print(f"Status code: {response.status_code}")
-    print(f"Prediction: {response.json().get('prediction')}")
+    status_code, prediction = predict(base_url)
+    print(f"Status code: {status_code}")
+    print(f"Prediction: {prediction}")
 
 
 if __name__ == "__main__":
