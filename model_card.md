@@ -15,23 +15,18 @@ UCI Adult (census income) dataset, `data/census.csv`: 32,561 rows, 14 features p
 The held-out 20% test split from the same file, processed with the training encoder and label binarizer.
 
 ## Metrics
-Metrics: precision, recall, and F1 (fbeta with beta=1) for the positive class `>50K`.
+The model is evaluated with precision, recall, and F1 (fbeta with beta=1) for the positive class `>50K`. On the held-out test set, the model achieves a precision of 0.7419, a recall of 0.6384, and an F1 score of 0.6863.
 
-Overall test set performance:
-* Precision: 0.7419
-* Recall: 0.6384
-* F1: 0.6863
-
-Performance on slices of categorical features is written to `slice_output.txt` by `starter/train_model.py`. Examples:
-* workclass = Federal-gov: Precision 0.7971, Recall 0.7857, F1 0.7914
-* workclass = Self-emp-not-inc: Precision 0.7064, Recall 0.4904, F1 0.5789
-* education = Doctorate: Precision 0.8644, Recall 0.8947, F1 0.8793
-* education = HS-grad: Precision 0.6594, Recall 0.4377, F1 0.5261
-* marital-status = Never-married: Precision 0.8302, Recall 0.4272, F1 0.5641
-* sex = Female: Precision 0.7229, Recall 0.5150, F1 0.6015
-* sex = Male: Precision 0.7445, Recall 0.6599, F1 0.6997
-* race = Black: Precision 0.7273, Recall 0.6154, F1 0.6667
-* race = White: Precision 0.7404, Recall 0.6373, F1 0.6850
+Performance on slices of categorical features is written to `slice_output.txt` by `starter/train_model.py`, which also prints it. Selected slices are:
+* For workclass Federal-gov, the model achieves a precision of 0.7971, a recall of 0.7857, and an F1 score of 0.7914.
+* For workclass Self-emp-not-inc, the model achieves a precision of 0.7064, a recall of 0.4904, and an F1 score of 0.5789.
+* For education Doctorate, the model achieves a precision of 0.8644, a recall of 0.8947, and an F1 score of 0.8793.
+* For education HS-grad, the model achieves a precision of 0.6594, a recall of 0.4377, and an F1 score of 0.5261.
+* For marital-status Never-married, the model achieves a precision of 0.8302, a recall of 0.4272, and an F1 score of 0.5641.
+* For sex Female, the model achieves a precision of 0.7229, a recall of 0.5150, and an F1 score of 0.6015.
+* For sex Male, the model achieves a precision of 0.7445, a recall of 0.6599, and an F1 score of 0.6997.
+* For race Black, the model achieves a precision of 0.7273, a recall of 0.6154, and an F1 score of 0.6667.
+* For race White, the model achieves a precision of 0.7404, a recall of 0.6373, and an F1 score of 0.6850.
 
 Many slices contain very few rows (for example several native-country values), so their scores (0.0 or 1.0) are not statistically reliable.
 
