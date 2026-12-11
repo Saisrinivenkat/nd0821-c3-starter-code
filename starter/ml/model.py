@@ -1,6 +1,8 @@
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import fbeta_score, precision_score, recall_score
 
+from starter.ml.data import process_data
+
 
 def train_model(X_train, y_train):
     """
@@ -60,3 +62,48 @@ def inference(model, X):
         Predictions from the model.
     """
     return model.predict(X)
+
+
+def performance_on_categorical_slice(
+    data, column_name, slice_value, categorical_features, label,
+    encoder, lb, model
+):
+    """
+    Computes precision, recall, and F1 on the rows of `data` where
+    `column_name` equals `slice_value`.
+
+    Inputs
+    ------
+    data : pd.DataFrame
+        Raw (unprocessed) data containing the features and label.
+    column_name : str
+        Categorical column used to slice the data.
+    slice_value : str
+        Value of `column_name` that selects the slice.
+    categorical_features : list[str]
+        Names of the categorical features.
+    label : str
+        Name of the label column.
+    encoder : OneHotEncoder
+        Fitted encoder from training.
+    lb : LabelBinarizer
+        Fitted label binarizer from training.
+    model : RandomForestClassifier
+        Trained machine learning model.
+    Returns
+    -------
+    precision : float
+    recall : float
+    fbeta : float
+    """
+    slice_df = data[data[column_name] == slice_value]
+    X_slice, y_slice, _, _ = process_data(
+        slice_df,
+        categorical_features=categorical_features,
+        label=label,
+        training=False,
+        encoder=encoder,
+        lb=lb,
+    )
+    preds = inference(model, X_slice)
+    return compute_model_metrics(y_slice, preds)
