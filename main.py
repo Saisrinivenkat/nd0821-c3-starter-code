@@ -1,17 +1,14 @@
 from pathlib import Path
 
-import joblib
 import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
 from starter.ml.data import process_data
-from starter.ml.model import inference
+from starter.ml.model import inference, load_artifacts
 
 MODEL_DIR = Path(__file__).resolve().parent / "model"
-model = joblib.load(MODEL_DIR / "model.joblib")
-encoder = joblib.load(MODEL_DIR / "encoder.joblib")
-lb = joblib.load(MODEL_DIR / "lb.joblib")
+model, encoder, lb = load_artifacts(MODEL_DIR)
 
 CAT_FEATURES = [
     "workclass",

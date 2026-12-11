@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import joblib
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -11,6 +10,7 @@ from starter.ml.model import (
     compute_model_metrics,
     inference,
     performance_on_categorical_slice,
+    save_artifacts,
     train_model,
 )
 
@@ -51,16 +51,13 @@ X_test, y_test, _, _ = process_data(
 # Train and save a model.
 model = train_model(X_train, y_train)
 
-MODEL_DIR.mkdir(exist_ok=True)
-joblib.dump(model, MODEL_DIR / "model.joblib", compress=3)
-joblib.dump(encoder, MODEL_DIR / "encoder.joblib")
-joblib.dump(lb, MODEL_DIR / "lb.joblib")
+save_artifacts(model, encoder, lb, MODEL_DIR)
 
 preds = inference(model, X_test)
 precision, recall, fbeta = compute_model_metrics(y_test, preds)
 print(f"Precision: {precision:.4f}, Recall: {recall:.4f}, F1: {fbeta:.4f}")
 
-# Write model performance on slices of each categorical feature.
+# Write and print model performance on slices of each categorical feature.
 with open(PROJECT_ROOT / "slice_output.txt", "w") as f:
     for feature in cat_features:
         for value in sorted(test[feature].unique()):
@@ -68,7 +65,9 @@ with open(PROJECT_ROOT / "slice_output.txt", "w") as f:
                 test, feature, value, cat_features, "salary", encoder, lb,
                 model,
             )
-            f.write(
+            line = (
                 f"{feature} = {value}: Precision: {p:.4f}, "
-                f"Recall: {r:.4f}, F1: {fb:.4f}\n"
+                f"Recall: {r:.4f}, F1: {fb:.4f}"
             )
+            print(line)
+            f.write(line + "\n")

@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import joblib
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import fbeta_score, precision_score, recall_score
 
@@ -22,6 +25,49 @@ def train_model(X_train, y_train):
     model = RandomForestClassifier(random_state=42)
     model.fit(X_train, y_train)
     return model
+
+
+def save_artifacts(model, encoder, lb, model_dir):
+    """
+    Saves the trained model, encoder, and label binarizer to `model_dir`.
+
+    Inputs
+    ------
+    model : RandomForestClassifier
+        Trained machine learning model.
+    encoder : OneHotEncoder
+        Fitted encoder from training.
+    lb : LabelBinarizer
+        Fitted label binarizer from training.
+    model_dir : str or pathlib.Path
+        Directory to write the artifacts to. Created if it does not exist.
+    """
+    model_dir = Path(model_dir)
+    model_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, model_dir / "model.joblib", compress=3)
+    joblib.dump(encoder, model_dir / "encoder.joblib")
+    joblib.dump(lb, model_dir / "lb.joblib")
+
+
+def load_artifacts(model_dir):
+    """
+    Loads the model, encoder, and label binarizer saved by `save_artifacts`.
+
+    Inputs
+    ------
+    model_dir : str or pathlib.Path
+        Directory containing the saved artifacts.
+    Returns
+    -------
+    model : RandomForestClassifier
+    encoder : OneHotEncoder
+    lb : LabelBinarizer
+    """
+    model_dir = Path(model_dir)
+    model = joblib.load(model_dir / "model.joblib")
+    encoder = joblib.load(model_dir / "encoder.joblib")
+    lb = joblib.load(model_dir / "lb.joblib")
+    return model, encoder, lb
 
 
 def compute_model_metrics(y, preds):

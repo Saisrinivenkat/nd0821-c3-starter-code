@@ -7,7 +7,9 @@ from starter.ml.data import process_data
 from starter.ml.model import (
     compute_model_metrics,
     inference,
+    load_artifacts,
     performance_on_categorical_slice,
+    save_artifacts,
     train_model,
 )
 
@@ -71,3 +73,19 @@ def test_performance_on_categorical_slice_matches_full_slice(toy_data):
     )
     expected = compute_model_metrics(y_p, inference(model, X_p))
     assert (precision, recall, fbeta) == pytest.approx(expected)
+
+
+def test_save_and_load_artifacts_round_trip(toy_data, tmp_path):
+    cat = ["workclass"]
+    X, y, encoder, lb = process_data(
+        toy_data, categorical_features=cat, label="salary", training=True,
+    )
+    model = train_model(X, y)
+    save_artifacts(model, encoder, lb, tmp_path)
+
+    loaded_model, loaded_encoder, loaded_lb = load_artifacts(tmp_path)
+    assert isinstance(loaded_model, RandomForestClassifier)
+    assert np.array_equal(inference(loaded_model, X), inference(model, X))
+    assert loaded_lb.classes_.tolist() == lb.classes_.tolist()
+    assert loaded_encoder.categories_[0].tolist() == \
+        encoder.categories_[0].tolist()
