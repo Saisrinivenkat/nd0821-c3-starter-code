@@ -3,7 +3,7 @@ services:
     name: census-income-api
     runtime: python
     plan: free
-    autoDeploy: true
+    autoDeployTrigger: checksPass
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /
